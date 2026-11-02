@@ -157,12 +157,7 @@ public class ItemsController : Controller
     [HttpPost]
     public async Task<IActionResult> Filter(ItemCategory? category)
     {
-        var items = from i in _context.Items
-                    select i;
-        if (category != null)
-        {
-            items = items.Where(s => s.Category == category);
-        }
+
         return RedirectToAction("FilteredList", new{category});
     }
 
@@ -179,6 +174,38 @@ public class ItemsController : Controller
 
         return View(await items.ToListAsync());
     }
+    //GET: ITEMS/Search
+    public async Task<IActionResult> Search()
+    {
+        return View();
+    }
 
+    // POST: ITEMS/Search
+    [HttpPost]
+    public async Task<IActionResult> Search(decimal price)
+    {
+        if (price > 0)
+        {
+            return RedirectToAction("SearchedList", new { price });
+        }
+        else{
+            ModelState.AddModelError(string.Empty, "Please enter a price greater than $0.00.");
+            return View();
+        }
+        
+    }
 
+    // GET:ITEMS/SearchedList
+    public async Task<IActionResult> SearchedList(decimal price)
+    {
+        var items = from i in _context.Items
+                    select i;
+        items = items.Where(s => s.Price >= price).OrderByDescending(s => s.Price);
+        if (!items.Any())
+        {
+            ModelState.AddModelError(string.Empty, "No items found of the specified price or more.");
+            return View("Search");
+        }
+        return View(await items.ToListAsync());
+    }
 }
