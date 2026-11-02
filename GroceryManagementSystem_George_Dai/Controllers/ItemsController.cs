@@ -147,4 +147,38 @@ public class ItemsController : Controller
     {
         return _context.Items.Any(e => e.ItemId == id);
     }
+
+    // GET: ITEMS/Filter
+    public async Task<IActionResult> Filter()
+    {
+        return View();
+    }
+    //POST: ITEMS/Filter
+    [HttpPost]
+    public async Task<IActionResult> Filter(ItemCategory? category)
+    {
+        var items = from i in _context.Items
+                    select i;
+        if (category != null)
+        {
+            items = items.Where(s => s.Category == category);
+        }
+        return RedirectToAction("FilteredList", new{category});
+    }
+
+    // GET: ITEMS/FilteredList
+    public async Task<IActionResult> FilteredList(ItemCategory? category)
+    {
+        var items = from i in _context.Items
+                    select i;
+
+        if (category != null)
+        {
+            items = items.Where(s => s.Category == category);
+        }
+
+        return View(await items.ToListAsync());
+    }
+
+
 }
